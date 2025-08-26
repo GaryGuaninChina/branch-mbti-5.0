@@ -1,0 +1,1477 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sight - MBTI人格测试</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    
+    <!-- 配置Tailwind自定义主题 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#E63946', // 主色调：苏联红
+                        secondary: '#1D3557', // 辅助色：深蓝
+                        neutral: '#F1FAEE', // 背景色：米白
+                        accent: '#A8DADC', // 强调色：浅蓝
+                        dark: '#0D1B2A', // 文字色：近黑
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        display: ['"Playfair Display"', 'serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .text-shadow {
+                text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            }
+            .line-dash {
+                stroke-dasharray: 10;
+                animation: dash 20s linear infinite;
+            }
+        }
+        
+        @keyframes dash {
+            to {
+                stroke-dashoffset: 1000;
+            }
+        }
+        
+        .page-transition {
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+        
+        .question-transition {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .will-change-transform {
+            will-change: transform;
+        }
+    </style>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="bg-neutral text-dark overflow-x-hidden">
+    <!-- 背景装饰线条 -->
+    <div class="fixed inset-0 z-0 opacity-10 pointer-events-none">
+        <svg width="100%" height="100%" viewBox="0 0 1000 1000" xmlns="http://www.w3.org/2000/svg">
+            <line x1="0" y1="200" x2="1000" y2="200" stroke="#E63946" stroke-width="2" class="line-dash"></line>
+            <line x1="0" y1="400" x2="1000" y2="400" stroke="#1D3557" stroke-width="2" class="line-dash"></line>
+            <line x1="0" y1="600" x2="1000" y2="600" stroke="#E63946" stroke-width="2" class="line-dash"></line>
+            <line x1="0" y1="800" x2="1000" y2="800" stroke="#1D3557" stroke-width="2" class="line-dash"></line>
+            
+            <line x1="200" y1="0" x2="200" y2="1000" stroke="#1D3557" stroke-width="2" class="line-dash"></line>
+            <line x1="400" y1="0" x2="400" y2="1000" stroke="#E63946" stroke-width="2" class="line-dash"></line>
+            <line x1="600" y1="0" x2="600" y2="1000" stroke="#1D3557" stroke-width="2" class="line-dash"></line>
+            <line x1="800" y1="0" x2="800" y2="1000" stroke="#E63946" stroke-width="2" class="line-dash"></line>
+        </svg>
+    </div>
+
+    <!-- 导航栏 -->
+    <nav id="navbar" class="fixed top-0 left-0 right-0 z-50 bg-neutral/90 backdrop-blur-sm border-b border-dark/10 transition-all duration-300">
+        <div class="container mx-auto px-4 md:px-6 py-4 flex justify-between items-center">
+            <a href="#" class="flex items-center space-x-2">
+                <div class="w-10 h-10 bg-primary flex items-center justify-center">
+                    <span class="text-white font-display font-bold text-xl">S</span>
+                </div>
+                <span class="font-display font-bold text-2xl tracking-tight">Sight</span>
+            </a>
+            
+            <div class="hidden md:flex items-center space-x-8">
+                <a href="#" class="text-dark/80 hover:text-primary transition-colors">首页</a>
+                <a href="#" class="text-dark/80 hover:text-primary transition-colors">关于</a>
+                <a href="#" class="text-dark/80 hover:text-primary transition-colors">结果解析</a>
+            </div>
+            
+            <button class="md:hidden text-dark text-xl" id="menu-toggle">
+                <i class="fa fa-bars"></i>
+            </button>
+        </div>
+        
+        <!-- 移动端菜单 -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-dark/10">
+            <div class="container mx-auto px-4 py-3 flex flex-col space-y-3">
+                <a href="#" class="py-2 text-dark/80 hover:text-primary transition-colors">首页</a>
+                <a href="#" class="py-2 text-dark/80 hover:text-primary transition-colors">关于</a>
+                <a href="#" class="py-2 text-dark/80 hover:text-primary transition-colors">结果解析</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主内容区 -->
+    <main class="pt-24 pb-16 relative z-10">
+        <!-- 欢迎页面 -->
+        <section id="welcome-page" class="page-transition container mx-auto px-4 md:px-6 py-12">
+            <div class="max-w-4xl mx-auto text-center">
+                <div class="inline-block mb-6">
+                    <div class="w-16 h-16 md:w-24 md:h-24 bg-primary/10 rounded-full flex items-center justify-center mx-auto">
+                        <i class="fa fa-eye text-4xl md:text-5xl text-primary"></i>
+                    </div>
+                </div>
+                
+                <h1 class="font-display font-bold text-4xl md:text-6xl mb-6 leading-tight">
+                    认识真实的<br class="md:hidden">
+                    <span class="text-primary">自己</span>
+                </h1>
+                
+                <p class="text-lg md:text-xl text-dark/70 mb-10 max-w-2xl mx-auto">
+                    欢迎来到Sight人格测试。通过这50道题，探索你的MBTI人格类型，获取详细分析、职业建议和社交指南。
+                </p>
+                
+                <button id="start-test-btn" class="px-8 py-4 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors text-lg font-medium">
+                    开始测试 <i class="fa fa-arrow-right ml-2"></i>
+                </button>
+                
+                <div class="mt-12 max-w-2xl mx-auto bg-white/80 backdrop-blur-sm border border-dark/10 rounded-lg p-6 text-left">
+                    <h3 class="font-medium text-lg mb-4 flex items-center">
+                        <i class="fa fa-info-circle text-primary mr-2"></i> 测试说明
+                    </h3>
+                    <ul class="space-y-2 text-dark/70">
+                        <li class="flex items-start">
+                            <i class="fa fa-check text-primary mt-1 mr-3"></i>
+                            <span>共50道题目，预计完成时间10-15分钟</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fa fa-check text-primary mt-1 mr-3"></i>
+                            <span>没有正确或错误的答案，请选择最符合你的选项</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fa fa-check text-primary mt-1 mr-3"></i>
+                            <span>完成后将获得详细的人格分析报告</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 测试页面 -->
+        <section id="test-page" class="page-transition hidden container mx-auto px-4 md:px-6 py-12">
+            <div class="max-w-3xl mx-auto">
+                <div class="flex justify-between items-center mb-8">
+                    <a href="#" class="text-dark/60 hover:text-primary transition-colors" id="back-to-home">
+                        <i class="fa fa-arrow-left mr-2"></i> 返回首页
+                    </a>
+                    <div class="text-sm font-medium">
+                        <span id="current-question">1</span> / <span id="total-questions">50</span>
+                    </div>
+                </div>
+                
+                <!-- 进度条 -->
+                <div class="w-full bg-dark/10 rounded-full h-2 mb-10">
+                    <div id="progress-bar" class="bg-primary h-2 rounded-full transition-all duration-500" style="width: 2%"></div>
+                </div>
+                
+                <!-- 问题容器 -->
+                <div id="question-container" class="question-transition">
+                    <h2 id="question-text" class="font-display font-semibold text-2xl md:text-3xl mb-8">
+                        当你有空闲时间时，你更倾向于？
+                    </h2>
+                    
+                    <div class="space-y-4 mb-10">
+                        <div class="answer-option p-4 border border-dark/10 rounded-lg hover:border-primary hover:bg-primary/5 cursor-pointer transition-all">
+                            <label class="flex items-start cursor-pointer">
+                                <input type="radio" name="question" value="A" class="mt-1 mr-3 text-primary">
+                                <span>独自阅读或进行个人爱好，享受独处时光</span>
+                            </label>
+                        </div>
+                        
+                        <div class="answer-option p-4 border border-dark/10 rounded-lg hover:border-primary hover:bg-primary/5 cursor-pointer transition-all">
+                            <label class="flex items-start cursor-pointer">
+                                <input type="radio" name="question" value="B" class="mt-1 mr-3 text-primary">
+                                <span>与朋友聚会或参加社交活动，享受与人相处的时光</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="flex justify-between">
+                    <button id="prev-btn" class="px-6 py-3 border border-dark/20 rounded-lg hover:border-primary hover:text-primary transition-colors disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                        上一题
+                    </button>
+                    
+                    <button id="next-btn" class="px-6 py-3 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors">
+                        下一题
+                    </button>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 结果页面 -->
+        <section id="result-page" class="page-transition hidden container mx-auto px-4 md:px-6 py-12">
+            <div class="max-w-4xl mx-auto">
+                <div class="text-center mb-12">
+                    <div class="w-24 h-24 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-8">
+                        <i class="fa fa-lightbulb-o text-4xl text-primary"></i>
+                    </div>
+                    
+                    <h2 class="font-display font-bold text-3xl md:text-4xl mb-4">你的人格类型是</h2>
+                    <div id="personality-type" class="text-4xl md:text-5xl font-bold mb-8 bg-primary/10 inline-block px-6 py-2 rounded-full">
+                        INFP
+                    </div>
+                </div>
+                
+                <!-- 人格概述 -->
+                <div class="bg-white border border-dark/10 rounded-lg p-6 md:p-8 mb-10">
+                    <h3 class="font-display font-semibold text-xl mb-4 flex items-center">
+                        <i class="fa fa-user text-primary mr-2"></i> 人格概述
+                    </h3>
+                    <p class="text-dark/80 mb-4" id="personality-description">
+                        你是理想主义者，充满热情和创造力。你重视个人价值和意义，对他人富有同情心，常常为了自己的信念而行动。你倾向于内省，喜欢探索抽象概念和可能性。
+                    </p>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+                        <div>
+                            <h4 class="font-medium mb-2 text-dark/90">核心优势</h4>
+                            <ul class="list-disc list-inside text-dark/70 space-y-1" id="strengths">
+                                <li>富有创造力和想象力</li>
+                                <li>对他人富有同情心</li>
+                                <li>坚持自己的价值观</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4 class="font-medium mb-2 text-dark/90">待发展领域</h4>
+                            <ul class="list-disc list-inside text-dark/70 space-y-1" id="weaknesses">
+                                <li>可能过于理想化</li>
+                                <li>有时会回避冲突</li>
+                                <li>可能忽视实际细节</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 职业导向 -->
+                <div class="bg-white border border-dark/10 rounded-lg p-6 md:p-8 mb-10">
+                    <h3 class="font-display font-semibold text-xl mb-4 flex items-center">
+                        <i class="fa fa-briefcase text-primary mr-2"></i> 职业导向建议
+                    </h3>
+                    <p class="text-dark/80 mb-4" id="career-intro">
+                        基于你的人格特质，以下职业领域可能更适合你发挥潜能：
+                    </p>
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4" id="career-fields">
+                        <div class="bg-neutral/50 p-4 rounded-lg">
+                            <h4 class="font-medium mb-2">创意与艺术</h4>
+                            <p class="text-sm text-dark/70">作家、艺术家、设计师、编辑、音乐家</p>
+                        </div>
+                        <div class="bg-neutral/50 p-4 rounded-lg">
+                            <h4 class="font-medium mb-2">帮助他人的职业</h4>
+                            <p class="text-sm text-dark/70">心理咨询师、社工、教师、医护人员</p>
+                        </div>
+                        <div class="bg-neutral/50 p-4 rounded-lg">
+                            <h4 class="font-medium mb-2">人文研究</h4>
+                            <p class="text-sm text-dark/70">历史学家、哲学家、社会学家、人类学家</p>
+                        </div>
+                        <div class="bg-neutral/50 p-4 rounded-lg">
+                            <h4 class="font-medium mb-2">创意创业</h4>
+                            <p class="text-sm text-dark/70">独立工作室、社会企业、创意咨询</p>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-6 p-4 bg-secondary/5 rounded-lg border border-secondary/20">
+                        <h4 class="font-medium mb-2 text-secondary">职业发展建议</h4>
+                        <p class="text-sm text-dark/70" id="career-advice">
+                            寻找能够让你表达个人价值观的工作环境，优先考虑自主性高、有创意空间的职位。在职业发展中，尝试培养项目管理和实践执行能力，以平衡你的理想主义倾向。
+                        </p>
+                    </div>
+                </div>
+                
+                <!-- 社交建议 -->
+                <div class="bg-white border border-dark/10 rounded-lg p-6 md:p-8 mb-10">
+                    <h3 class="font-display font-semibold text-xl mb-4 flex items-center">
+                        <i class="fa fa-comments text-primary mr-2"></i> 社交指南
+                    </h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                        <div>
+                            <h4 class="font-medium mb-3">与你合拍的人格类型</h4>
+                            <ul class="space-y-2" id="compatible-types">
+                                <li class="flex items-center">
+                                    <span class="bg-primary/10 text-primary px-2 py-1 rounded text-sm mr-3">ENFJ</span>
+                                    <span class="text-sm">能理解并欣赏你的理想主义</span>
+                                </li>
+                                <li class="flex items-center">
+                                    <span class="bg-primary/10 text-primary px-2 py-1 rounded text-sm mr-3">INTP</span>
+                                    <span class="text-sm">与你有相似的抽象思维方式</span>
+                                </li>
+                                <li class="flex items-center">
+                                    <span class="bg-primary/10 text-primary px-2 py-1 rounded text-sm mr-3">ENFP</span>
+                                    <span class="text-sm">能与你共享创意和热情</span>
+                                </li>
+                            </ul>
+                        </div>
+                        
+                        <div>
+                            <h4 class="font-medium mb-3">社交风格特点</h4>
+                            <ul class="list-disc list-inside text-dark/70 space-y-1" id="social-style">
+                                <li>重视深度交流而非表面寒暄</li>
+                                <li>在小团体中比在大型聚会中更自在</li>
+                                <li>倾向于与少数人建立深厚关系</li>
+                                <li>通过有意义的对话获得能量</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="p-4 bg-primary/5 rounded-lg border border-primary/20">
+                        <h4 class="font-medium mb-2 text-primary">社交发展建议</h4>
+                        <p class="text-sm text-dark/70" id="social-advice">
+                            尝试主动表达你的想法和感受，即使它们与主流观点不同。在社交中给自己充电的时间，但也不要错过扩展社交圈的机会。学习设定健康的边界，避免在关系中过度牺牲自己的需求。
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="flex flex-col sm:flex-row justify-center gap-4">
+                    <a href="#" class="px-6 py-3 border border-dark/20 rounded-lg hover:border-primary hover:text-primary transition-colors">
+                        重新测试
+                    </a>
+                    
+                    <button id="share-result" class="px-6 py-3 bg-secondary text-white rounded-lg hover:bg-secondary/90 transition-colors">
+                        <i class="fa fa-share-alt mr-2"></i> 分享结果
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+    
+    <!-- 页脚 -->
+    <footer class="bg-dark text-white py-12 relative z-10">
+        <div class="container mx-auto px-4 md:px-6">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div>
+                    <div class="flex items-center space-x-2 mb-4">
+                        <div class="w-10 h-10 bg-primary flex items-center justify-center">
+                            <span class="text-white font-display font-bold text-xl">S</span>
+                        </div>
+                        <span class="font-display font-bold text-2xl tracking-tight">Sight</span>
+                    </div>
+                    <p class="text-white/60 mb-4">探索自我，洞察人生。Sight致力于通过科学的人格测试，帮助每个人更好地认识自己。</p>
+                </div>
+                
+                <div>
+                    <h4 class="font-medium text-lg mb-4">快速链接</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-white/60 hover:text-primary transition-colors">首页</a></li>
+                        <li><a href="#" class="text-white/60 hover:text-primary transition-colors">关于我们</a></li>
+                        <li><a href="#" class="text-white/60 hover:text-primary transition-colors">测试原理</a></li>
+                        <li><a href="#" class="text-white/60 hover:text-primary transition-colors">结果解析</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="font-medium text-lg mb-4">联系我们</h4>
+                    <ul class="space-y-2">
+                        <li class="flex items-start">
+                            <i class="fa fa-envelope text-primary mt-1 mr-3"></i>
+                            <span class="text-white/60">contact@sighttest.com</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fa fa-phone text-primary mt-1 mr-3"></i>
+                            <span class="text-white/60">+86 123 4567 8910</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="border-t border-white/10 mt-10 pt-6 text-center text-white/40 text-sm">
+                <p>© 2025 Sight. 保留所有权利。</p>
+            </div>
+        </div>
+    </footer>
+    
+    <script>
+        // 精确50道测试题题库，四个维度各12-13题
+        const questions = [
+            // 第一组：外向(E) vs 内向(I) - 12题
+            {
+                text: "当你有空闲时间时，你更倾向于？",
+                options: [
+                    "独自阅读或进行个人爱好，享受独处时光 (I)",
+                    "与朋友聚会或参加社交活动，享受与人相处的时光 (E)"
+                ]
+            },
+            {
+                text: "在团队中，你通常会？",
+                options: [
+                    "倾听为主，在必要时发表意见 (I)",
+                    "积极参与，分享自己的想法 (E)"
+                ]
+            },
+            {
+                text: "在社交活动后，你通常会感到？",
+                options: [
+                    "精力消耗，需要独处恢复 (I)",
+                    "精力充沛，感到满足 (E)"
+                ]
+            },
+            {
+                text: "当你需要解决一个复杂问题时，你更可能？",
+                options: [
+                    "先独立思考，形成自己的观点再与人讨论 (I)",
+                    "立即与他人讨论，从交流中获取灵感 (E)"
+                ]
+            },
+            {
+                text: "你更倾向于哪种工作环境？",
+                options: [
+                    "安静独立的空间 (I)",
+                    "开放协作的环境 (E)"
+                ]
+            },
+            {
+                text: "你更倾向于如何表达自己的想法？",
+                options: [
+                    "深思熟虑后再表达 (I)",
+                    "边想边说，在表达中完善想法 (E)"
+                ]
+            },
+            {
+                text: "你更倾向于？",
+                options: [
+                    "深入研究少数几个领域 (I)",
+                    "广泛了解多个领域 (E)"
+                ]
+            },
+            {
+                text: "你更倾向于如何恢复精力？",
+                options: [
+                    "独自进行安静的活动 (I)",
+                    "与朋友一起进行有趣的活动 (E)"
+                ]
+            },
+            {
+                text: "你更倾向于？",
+                options: [
+                    "在熟悉的领域深耕 (I)",
+                    "在新的环境中探索 (E)"
+                ]
+            },
+            {
+                text: "你更倾向于？",
+                options: [
+                    "深度思考少数问题 (I)",
+                    "广泛思考多个问题 (E)"
+                ]
+            },
+            {
+                text: "在大型聚会中，你通常会？",
+                options: [
+                    "与少数熟悉的人交流 (I)",
+                    "尽可能认识更多新朋友 (E)"
+                ]
+            },
+            {
+                text: "当你需要做重要决定时，你更倾向于？",
+                options: [
+                    "自己思考后决定 (I)",
+                    "咨询他人意见后决定 (E)"
+                ]
+            },
+            
+            // 第二组：感觉(S) vs 直觉(N) - 13题
+            {
+                text: "当学习新事物时，你更喜欢？",
+                options: [
+                    "关注具体事实和实际应用 (S)",
+                    "探索抽象概念和可能性 (N)"
+                ]
+            },
+            {
+                text: "在团队中，你更擅长？",
+                options: [
+                    "将想法转化为具体行动计划 (S)",
+                    "提出创意和可能性 (N)"
+                ]
+            },
+            {
+                text: "你更关注？",
+                options: [
+                    "现实情况和实际问题 (S)",
+                    "未来可能性和潜在发展 (N)"
+                ]
+            },
+            {
+                text: "在阅读时，你更关注？",
+                options: [
+                    "作者表达的具体信息和事实 (S)",
+                    "文字背后的含义和象征意义 (N)"
+                ]
+            },
+            {
+                text: "你更擅长记住？",
+                options: [
+                    "具体的事实和细节 (S)",
+                    "整体印象和大致概念 (N)"
+                ]
+            },
+            {
+                text: "你对以下哪种话题更感兴趣？",
+                options: [
+                    "实际问题的解决方案 (S)",
+                    "未来趋势和可能性 (N)"
+                ]
+            },
+            {
+                text: "在学习新技能时，你更关注？",
+                options: [
+                    "如何应用这项技能 (S)",
+                    "这项技能背后的原理 (N)"
+                ]
+            },
+            {
+                text: "你对以下哪种信息更敏感？",
+                options: [
+                    "具体的数据和事实 (S)",
+                    "抽象的概念和理论 (N)"
+                ]
+            },
+            {
+                text: "你更擅长？",
+                options: [
+                    "注意细节和准确性 (S)",
+                    "把握整体和大局 (N)"
+                ]
+            },
+            {
+                text: "你对以下哪种工作更感兴趣？",
+                options: [
+                    "处理具体事务和实际问题 (S)",
+                    "探索新想法和可能性 (N)"
+                ]
+            },
+            {
+                text: "你更关注事物的？",
+                options: [
+                    "现状和实际情况 (S)",
+                    "潜力和发展前景 (N)"
+                ]
+            },
+            {
+                text: "在解决问题时，你更倾向于？",
+                options: [
+                    "使用已验证的方法 (S)",
+                    "尝试新的思路和方法 (N)"
+                ]
+            },
+            {
+                text: "你更擅长发现？",
+                options: [
+                    "具体细节中的错误 (S)",
+                    "整体模式和趋势 (N)"
+                ]
+            },
+            
+            // 第三组：思考(T) vs 情感(F) - 13题
+            {
+                text: "在做决策时，你通常更看重？",
+                options: [
+                    "逻辑分析和客观事实 (T)",
+                    "个人价值观和他人感受 (F)"
+                ]
+            },
+            {
+                text: "在解决问题时，你更倾向于？",
+                options: [
+                    "根据逻辑和分析做出决定 (T)",
+                    "考虑对他人的影响和感受 (F)"
+                ]
+            },
+            {
+                text: "在评价他人时，你更看重？",
+                options: [
+                    "能力和效率 (T)",
+                    "情感和关怀 (F)"
+                ]
+            },
+            {
+                text: "当团队中出现冲突时，你更倾向于？",
+                options: [
+                    "找到逻辑解决方案，化解分歧 (T)",
+                    "关注每个人的感受，寻求和谐 (F)"
+                ]
+            },
+            {
+                text: "在做选择时，你通常会？",
+                options: [
+                    "权衡利弊，理性分析 (T)",
+                    "考虑自己的价值观和喜好 (F)"
+                ]
+            },
+            {
+                text: "在团队项目中，你更关注？",
+                options: [
+                    "任务的完成质量和效率 (T)",
+                    "团队成员的合作和感受 (F)"
+                ]
+            },
+            {
+                text: "在评价一个想法时，你更看重？",
+                options: [
+                    "逻辑性和可行性 (T)",
+                    "创新性和人文价值 (F)"
+                ]
+            },
+            {
+                text: "在解决冲突时，你更倾向于？",
+                options: [
+                    "找到客观公正的解决方案 (T)",
+                    "寻求双方都能接受的妥协 (F)"
+                ]
+            },
+            {
+                text: "在做决策时，你更受什么影响？",
+                options: [
+                    "理性分析和逻辑推理 (T)",
+                    "个人情感和价值观 (F)"
+                ]
+            },
+            {
+                text: "在团队中，你更可能？",
+                options: [
+                    "坚持原则，直言不讳 (T)",
+                    "考虑他人感受，委婉表达 (F)"
+                ]
+            },
+            {
+                text: "在评价他人工作时，你更看重？",
+                options: [
+                    "结果和效率 (T)",
+                    "努力和过程 (F)"
+                ]
+            },
+            {
+                text: "在处理批评时，你更倾向于？",
+                options: [
+                    "客观分析批评的合理性 (T)",
+                    "关注批评带来的情感影响 (F)"
+                ]
+            },
+            {
+                text: "在制定规则时，你更关注？",
+                options: [
+                    "公平性和一致性 (T)",
+                    "灵活性和人性化 (F)"
+                ]
+            },
+            
+            // 第四组：判断(J) vs 知觉(P) - 12题
+            {
+                text: "你更倾向于？",
+                options: [
+                    "提前计划和安排，喜欢确定性 (J)",
+                    "保持灵活和开放，喜欢顺其自然 (P)"
+                ]
+            },
+            {
+                text: "你对以下哪种情况更感到舒适？",
+                options: [
+                    "有明确的规则和结构 (J)",
+                    "有灵活的空间和自由度 (P)"
+                ]
+            },
+            {
+                text: "你更倾向于？",
+                options: [
+                    "快速做出决定并坚持执行 (J)",
+                    "保持开放心态，根据情况调整 (P)"
+                ]
+            },
+            {
+                text: "当计划被打乱时，你会感到？",
+                options: [
+                    "沮丧和不适 (J)",
+                    "灵活调整，甚至觉得是新机会 (P)"
+                ]
+            },
+            {
+                text: "在计划未来时，你更倾向于？",
+                options: [
+                    "制定详细计划并严格执行 (J)",
+                    "设定大致方向，灵活调整 (P)"
+                ]
+            },
+            {
+                text: "你更擅长？",
+                options: [
+                    "执行已有的计划和流程 (J)",
+                    "应对突发情况和变化 (P)"
+                ]
+            },
+            {
+                text: "在时间管理上，你更倾向于？",
+                options: [
+                    "严格按照时间表执行 (J)",
+                    "根据任务重要性灵活安排 (P)"
+                ]
+            },
+            {
+                text: "在项目截止日期前，你通常会？",
+                options: [
+                    "提前完成，留出缓冲时间 (J)",
+                    "在截止日期前集中精力完成 (P)"
+                ]
+            },
+            {
+                text: "在组织活动时，你更关注？",
+                options: [
+                    "制定详细计划和流程 (J)",
+                    "保持灵活性和应变能力 (P)"
+                ]
+            },
+            {
+                text: "当面临多项任务时，你通常会？",
+                options: [
+                    "按优先级依次完成 (J)",
+                    "根据心情和状态灵活处理 (P)"
+                ]
+            },
+            {
+                text: "你更倾向于如何度过周末？",
+                options: [
+                    "有一个明确的计划，按计划进行 (J)",
+                    "顺其自然，根据心情决定做什么 (P)"
+                ]
+            },
+            {
+                text: "在完成任务时，你更关注？",
+                options: [
+                    "按时完成并画上句号 (J)",
+                    "不断完善，即使超出期限 (P)"
+                ]
+            }
+        ];
+        
+        // 验证题目数量是否为50道
+        console.log(`测试题总数: ${questions.length}道`);
+        
+        // 16种MBTI类型的详细分析数据
+        const personalityData = {
+            'INFP': {
+                description: '你是理想主义者，充满热情和创造力。你重视个人价值和意义，对他人富有同情心，常常为了自己的信念而行动。你倾向于内省，喜欢探索抽象概念和可能性。',
+                strengths: ['富有创造力和想象力', '对他人富有同情心', '坚持自己的价值观', '善于理解复杂的情感'],
+                weaknesses: ['可能过于理想化', '有时会回避冲突', '可能忽视实际细节', '对批评敏感'],
+                career: {
+                    intro: 'INFP类型的人适合能够表达个人价值观且有创意空间的工作：',
+                    fields: [
+                        {name: '创意与艺术', jobs: '作家、艺术家、设计师、编辑、音乐家'},
+                        {name: '帮助他人的职业', jobs: '心理咨询师、社工、教师、医护人员'},
+                        {name: '人文研究', jobs: '历史学家、哲学家、社会学家、人类学家'},
+                        {name: '创意创业', jobs: '独立工作室、社会企业、创意咨询'}
+                    ],
+                    advice: '寻找能够让你表达个人价值观的工作环境，优先考虑自主性高、有创意空间的职位。在职业发展中，尝试培养项目管理和实践执行能力，以平衡你的理想主义倾向。'
+                },
+                social: {
+                    compatibleTypes: [
+                        {type: 'ENFJ', reason: '能理解并欣赏你的理想主义'},
+                        {type: 'INTP', reason: '与你有相似的抽象思维方式'},
+                        {type: 'ENFP', reason: '能与你共享创意和热情'}
+                    ],
+                    style: ['重视深度交流而非表面寒暄', '在小团体中比在大型聚会中更自在', '倾向于与少数人建立深厚关系', '通过有意义的对话获得能量'],
+                    advice: '尝试主动表达你的想法和感受，即使它们与主流观点不同。在社交中给自己充电的时间，但也不要错过扩展社交圈的机会。学习设定健康的边界，避免在关系中过度牺牲自己的需求。'
+                }
+            },
+            'INTJ': {
+                description: '你是战略思想家，具有独立、分析和创新的特质。你善于制定长远计划，并坚持自己的愿景。你重视知识和能力，倾向于用逻辑和理性来解决问题。',
+                strengths: ['战略性思维', '独立思考', '坚持高标准', '善于解决复杂问题'],
+                weaknesses: ['可能显得冷漠', '有时过于固执', '对低效缺乏耐心', '可能忽视他人感受'],
+                career: {
+                    intro: 'INTJ类型的人适合需要战略思维和独立工作的职业：',
+                    fields: [
+                        {name: '战略与规划', jobs: '战略顾问、规划师、政策分析师、企业家'},
+                        {name: '科学与技术', jobs: '科学家、工程师、程序员、系统分析师'},
+                        {name: '学术研究', jobs: '研究员、教授、分析师、智库专家'},
+                        {name: '管理咨询', jobs: '管理顾问、企业顾问、流程优化专家'}
+                    ],
+                    advice: '寻找能够发挥你战略思维和独立工作能力的职位。在职业发展中，尝试培养团队合作和沟通技巧，学会欣赏不同的工作方式，这将帮助你更好地实现自己的愿景。'
+                },
+                social: {
+                    compatibleTypes: [
+                        {type: 'ENFP', reason: '能为你的生活带来活力和新视角'},
+                        {type: 'INTP', reason: '与你有相似的思维方式和好奇心'},
+                        {type: 'ENTJ', reason: '欣赏你的能力和远见'}
+                    ],
+                    style: ['重视有深度和意义的交流', '倾向于与少数信任的人分享想法', '在社交中保持一定的独立性', '喜欢智力上的挑战和讨论'],
+                    advice: '尝试在表达想法时更多地考虑他人感受，练习耐心倾听不同观点。虽然你可能更喜欢独处，但有意识地培养几个深厚的人际关系对你的个人成长和幸福感很重要。'
+                }
+            },
+            'ENFP': {
+                description: '你是热情的探索者，充满活力和创造力。你善于与人交往，对新想法和可能性充满好奇。你重视个人价值和人际关系，倾向于用热情和灵感来激励他人。',
+                strengths: ['富有创造力', '善于沟通', '对他人充满热情', '适应能力强'],
+                weaknesses: ['可能缺乏条理性', '容易分散注意力', '对批评敏感', '难以做出艰难决定'],
+                career: {
+                    intro: 'ENFP类型的人适合需要创造力、社交能力和灵活性的职业：',
+                    fields: [
+                        {name: '创意领域', jobs: '广告创意、内容创作、设计、表演艺术'},
+                        {name: '咨询与培训', jobs: '职业规划师、培训师、人生教练、教育顾问'},
+                        {name: '公共关系', jobs: '公关专家、社区经理、活动策划、品牌大使'},
+                        {name: '创业与创新', jobs: '创意创业、创新顾问、社会企业家'}
+                    ],
+                    advice: '寻找能让你发挥创造力和人际交往能力的工作环境。在职业发展中，尝试培养时间管理和项目跟进能力，设定明确目标有助于你将创意转化为实际成果。'
+                },
+                social: {
+                    compatibleTypes: [
+                        {type: 'INFJ', reason: '能理解你的深度和热情'},
+                        {type: 'INTJ', reason: '与你形成互补，提供结构和方向'},
+                        {type: 'ENFJ', reason: '与你共享热情和社交能量'}
+                    ],
+                    style: ['善于与各种人建立联系', '充满热情和感染力', '重视真诚和真实的互动', '在社交中能激发他人的热情'],
+                    advice: '虽然你善于结交新朋友，但也要注意培养深度关系。学习设定个人边界，避免过度投入他人事务而忽视自己的需求。在做决定时，尝试平衡情感与理性思考。'
+                }
+            },
+            'ENTP': {
+                description: '你是辩论家，善于挑战现状和提出新想法。你机智、好奇，喜欢智力挑战和辩论。你重视创新和智慧，倾向于用逻辑和幽默来解决问题。',
+                strengths: ['机智灵活', '富有创新精神', '善于分析', '能从多角度看问题'],
+                weaknesses: ['可能过于好辩', '缺乏耐心', '有时忽视细节', '可能忽视他人感受'],
+                career: {
+                    intro: 'ENTP类型的人适合需要创新思维、辩论能力和战略眼光的职业：',
+                    fields: [
+                        {name: '法律与辩论', jobs: '律师、法律顾问、辩论教练、政策分析师'},
+                        {name: '创业与投资', jobs: '企业家、风险投资家、商业策略师'},
+                        {name: '咨询与顾问', jobs: '管理顾问、创新顾问、战略规划师'},
+                        {name: '媒体与娱乐', jobs: '评论员、主持人、创意总监、编剧'}
+                    ],
+                    advice: '寻找能提供智力挑战和创新空间的工作环境。在职业发展中，尝试培养执行力和专注力，将你的创意和战略眼光转化为实际成果，学会欣赏细节的重要性。'
+                },
+                social: {
+                    compatibleTypes: [
+                        {type: 'INFJ', reason: '能理解你的复杂性和深度'},
+                        {type: 'ENTJ', reason: '与你有相似的远见和能量'},
+                        {type: 'INTP', reason: '与你共享对知识的好奇心'}
+                    ],
+                    style: ['喜欢智力辩论和思想交流', '幽默风趣，善于活跃气氛', '能与各种人建立联系', '喜欢挑战传统观念'],
+                    advice: '尝试在交流中更多地倾听他人观点，避免过度争论。注意你的言辞可能对他人造成的影响，学习在坚持自己观点的同时尊重他人感受。培养几个能理解你复杂性的深度关系。'
+                }
+            },
+            'INTP': {
+                description: '你是思考者，对知识和理解有强烈渴望。你善于分析和逻辑推理，喜欢探索复杂的概念和理论。你倾向于独立思考，重视精确和理性。',
+                strengths: ['逻辑思维能力强', '善于分析复杂问题', '对知识充满好奇', '独立思考'],
+                weaknesses: ['可能忽视实际应用', '不善于表达情感', '对社交场合感到不适', '可能过于批判'],
+                career: {
+                    intro: 'INTP类型的人适合需要深度思考、分析能力和独立工作的职业：',
+                    fields: [
+                        {name: '科学与研究', jobs: '科学家、研究员、分析师、数据科学家'},
+                        {name: '技术与工程', jobs: '软件工程师、系统分析师、程序员、工程师'},
+                        {name: '学术与教育', jobs: '教授、讲师、课程设计师、学术顾问'},
+                        {name: '策略与分析', jobs: '分析师、策略师、规划师、咨询顾问'}
+                    ],
+                    advice: '寻找能让你深入思考和独立工作的环境。在职业发展中，尝试培养沟通和团队合作能力，学会将复杂概念简化并向他人解释，这将帮助你更好地实现自己的想法。'
+                },
+                social: {
+                    compatibleTypes: [
+                        {type: 'ENTP', reason: '与你共享对知识的好奇心'},
+                        {type: 'INFP', reason: '能理解你的深度和复杂性'},
+                        {type: 'INTJ', reason: '与你有相似的思维方式'}
+                    ],
+                    style: ['喜欢有深度的智力交流', '倾向于与少数志同道合的人建立关系', '在社交中可能显得内敛', '重视真诚而非表面的互动'],
+                    advice: '虽然社交可能不是你的强项，但有意识地培养几个深厚的人际关系对你很重要。尝试在交流中更多地表达自己的想法和感受，不要害怕展示你的热情和好奇心。'
+                }
+            },
+            'ISTJ': {
+                description: '你是检查官，重视责任、传统和实际。你可靠、细致，善于执行计划和遵守规则。你倾向于通过实际行动表达关心，重视稳定和安全。',
+                strengths: ['可靠负责', '注重细节', '务实高效', '信守承诺'],
+                weaknesses: ['可能过于保守', '不善于应对变化', '可能忽视创新可能性', '对新观念持怀疑态度'],
+                career: {
+                    intro: 'ISTJ类型的人适合需要可靠性、细致和组织能力的职业：',
+                    fields: [
+                        {name: '管理与行政', jobs: '项目经理、行政主管、办公室经理、运营主管'},
+                        {name: '金融与会计', jobs: '会计师、财务分析师、审计师、银行家'},
+                        {name: '法律与合规', jobs: '律师助理、合规专员、档案管理员、法务助理'},
+                        {name: '技术与工程', jobs: '工程师、技术人员、质量控制专家、系统管理员'}
+                    ],
+                    advice: '寻找能提供稳定结构和明确期望的工作环境。在职业发展中，尝试培养灵活性和接受变化的能力，适当开放自己接受新观念和方法，这将帮助你适应不断变化的工作环境。'
+                },
+                social: {
+                    compatibleTypes: [
+                        {type: 'ESFJ', reason: '欣赏你的可靠性和责任感'},
+                        {type: 'ISFJ', reason: '与你有相似的价值观和生活方式'},
+                        {type: 'ESTJ', reason: '理解你的务实和结构化方式'}
+                    ],
+                    style: ['通过行动而非言语表达关心', '重视长期稳定的关系', '在社交中可能显得保守', '喜欢有明确目的的社交活动'],
+                    advice: '尝试在关系中更多地表达你的感受和想法，不要仅通过行动来表达关心。虽然你可能更喜欢稳定的社交圈，但也可以适当开放自己认识新朋友，这将丰富你的生活体验。'
+                }
+            },
+            'ISFJ': {
+                description: '你是守护者，富有同情心和责任感。你重视和谐、传统和他人的需求，善于记住细节并提供实际帮助。你倾向于通过服务他人来表达关心，重视稳定和安全感。',
+                strengths: ['富有同情心', '可靠负责', '注重细节', '善于为他人着想'],
+                weaknesses: ['可能过于牺牲自我', '不善于拒绝他人', '对批评敏感', '可能忽视自己的需求'],
+                career: {
+                    intro: 'ISFJ类型的人适合需要细致、耐心和服务精神的职业：',
+                    fields: [
+                        {name: '医疗健康', jobs: '护士、医生、医疗助理、理疗师'},
+                        {name: '教育领域', jobs: '教师、辅导员、教育助理、图书馆员'},
+                        {name: '社会服务', jobs: '社工、辅导员、非营利组织工作者、社区组织者'},
+                        {name: '行政支持', jobs: '行政助理、秘书、办公室经理、客户服务代表'}
+                    ],
+                    advice: '寻找能让你帮助他人并提供稳定环境的工作。在职业发展中，学习设定健康的边界，不要害怕表达自己的需求和想法，这将帮助你避免职业倦怠并实现更好的工作生活平衡。'
+                },
+                social: {
+                    compatibleTypes: [
+                        {type: 'ESFP', reason: '能为你的生活带来活力和乐趣'},
+                        {type: 'ISTJ', reason: '与你有相似的价值观和生活方式'},
+                        {type: 'ESFJ', reason: '理解你的服务精神和关怀'},
+                    ],
+                    style: ['重视深层次的人际关系', '通过实际行动表达关心', '善于记住他人的细节和需求', '倾向于在小团体中感到舒适'],
+                    advice: '尝试在关系中更多地表达自己的想法和感受，而不仅仅是关注他人的需求。学习适当拒绝，不要为了维持和谐而过度牺牲自己的意愿。记住，健康的关系需要双方的付出和理解。'
+                }
+            },
+            'ESTJ': {
+                description: '你是管理者，务实、果断且有组织能力。你重视效率、规则和传统，善于组织资源和人员以实现目标。你倾向于直接表达想法，重视责任感和成果。',
+                strengths: ['组织能力强', '果断高效', '负责任', '善于执行计划'],
+                weaknesses: ['可能过于严格', '不善于变通', '可能忽视他人感受', '对新观念缺乏耐心'],
+                career: {
+                    intro: 'ESTJ类型的人适合需要组织能力、领导力和执行力的职业：',
+                    fields: [
+                        {name: '管理领域', jobs: '总经理、部门主管、项目经理、运营经理'},
+                        {name: '法律与公共事务', jobs: '律师、法官、公务员、政策制定者'},
+                        {name: '金融与商业', jobs: '银行经理、财务总监、商业分析师、销售经理'},
+                        {name: '军事与安全', jobs: '军官、安全主管、执法人员、应急管理'}
+                    ],
+                    advice: '寻找能让你发挥组织能力和领导力的职位。在职业发展中，尝试培养灵活性和同理心，学会欣赏不同的工作方式和观点，这将帮助你成为更全面的领导者。'
+                },
+                social: {
+                    compatibleTypes: [
+                        {type: 'ISFP', reason: '能平衡你的果断和实际'},
+                        {type: 'ISTJ', reason: '与你有相似的价值观和工作方式'},
+                        {type: 'ESFJ', reason: '理解你的组织能力和责任感'}
+                    ],
+                    style: ['直接坦率地表达想法', '重视效率和结果', '喜欢有明确结构的社交活动', '善于组织和协调社交场合'],
+                    advice: '尝试在交流中更多地考虑他人感受，练习倾听不同观点。虽然你重视效率，但人际关系的建立需要时间和耐心。学习欣赏过程中的小成就，而不仅仅关注最终结果。'
+                }
+            },
+            'ESFJ': {
+                description: '你是东道主，热情、友善且善于社交。你重视和谐、合作和他人的感受，善于组织社交活动和维护人际关系。你倾向于通过帮助他人和参与社区活动来获得满足感。',
+                strengths: ['善于社交', '富有同情心', '组织能力强', '重视合作'],
+                weaknesses: ['可能过于关注他人看法', '不善于处理冲突', '可能忽视自己的需求', '对批评敏感'],
+                career: {
+                    intro: 'ESFJ类型的人适合需要社交能力、组织能力和服务精神的职业：',
+                    fields: [
+                        {name: '教育领域', jobs: '教师、辅导员、校长、教育顾问'},
+                        {name: '健康护理', jobs: '护士、医生、医疗协调员、社会工作者'},
+                        {name: '服务行业', jobs: '酒店经理、活动策划、客户关系、公关专员'},
+                        {name: '行政管理', jobs: '人力资源、培训师、办公室经理、行政主管'}
+                    ],
+                    advice: '寻找能让你与人互动并为他人提供帮助的工作环境。在职业发展中，学习设定个人边界，不要过度关注他人评价而忽视自己的需求，这将帮助你实现更好的职业满足感。'
+                },
+                social: {
+                    compatibleTypes: [
+                        {type: 'ISFP', reason: '能欣赏你的热情和关怀'},
+                        {type: 'ISTJ', reason: '与你形成互补，提供稳定性'},
+                        {type: 'ESFP', reason: '与你共享社交能量和热情'}
+                    ],
+                    style: ['善于建立和维护人际关系', '重视和谐与合作', '喜欢参与社区活动', '通过帮助他人获得满足感'],
+                    advice: '尝试在社交中更多地表达自己的真实想法，而不仅仅是为了维持和谐。学习接受建设性批评，不要过度在意他人的评价。记住，你的价值不取决于他人的认可。'
+                }
+            },
+            'ISTP': {
+                description: '你是手艺人，务实、灵活且善于解决实际问题。你重视效率、自由和直接经验，善于通过动手实践来学习和理解事物。你倾向于冷静客观地处理问题，重视实用性和结果。',
+                strengths: ['务实解决问题', '灵活适应变化', '动手能力强', '冷静客观'],
+                weaknesses: ['可能忽视理论和抽象概念', '不善于表达情感', '对长期计划缺乏耐心', '可能忽视他人感受'],
+                career: {
+                    intro: 'ISTP类型的人适合需要动手能力、解决问题能力和灵活性的职业：',
+                    fields: [
+                        {name: '技术与工程', jobs: '工程师、技术员、机械师、程序员'},
+                        {name: '手工艺与制造', jobs: '工匠、设计师、制作师、质量控制'},
+                        {name: '安全与应急', jobs: '消防员、警察、急救人员、安全专家'},
+                        {name: '户外与运动', jobs: '教练、向导、运动器材专家、维修师'}
+                    ],
+                    advice: '寻找能让你动手解决实际问题并提供灵活性的工作环境。在职业发展中，尝试培养长期规划能力和沟通技巧，学会表达自己的想法和感受，这将帮助你实现更好的职业发展。'
+                },
+                social: {
+                    compatibleTypes: [
+                        {type: 'ESFP', reason: '能为你的生活带来活力和乐趣'},
+                        {type: 'ESTP', reason: '与你共享务实和灵活的特点'},
+                        {type: 'ISFP', reason: '理解你的动手能力和实践导向'}
+                    ],
+                    style: ['喜欢通过共同活动建立关系', '倾向于少数深厚的友谊', '在社交中可能显得内敛', '重视行动而非言语'],
+                    advice: '尝试在关系中更多地表达自己的感受和想法，不要仅通过行动来表达关心。虽然你可能更喜欢独立，但有意识地培养几个能理解你的人际关系对你很重要。学习欣赏情感交流的价值。'
+                }
+            },
+            'ISFP': {
+                description: '你是艺术家，敏感、灵活且注重个人价值观。你重视美、自由和个人体验，善于通过艺术和行动表达自己。你倾向于安静观察，重视和谐与真实性。',
+                strengths: ['富有创造力', '敏感细腻', '灵活适应', '重视真实性'],
+                weaknesses: ['可能过于敏感', '不善于表达想法', '对冲突感到不适', '可能缺乏长远规划'],
+                career: {
+                    intro: 'ISFP类型的人适合需要创造力、敏感性和灵活性的职业：',
+                    fields: [
+                        {name: '艺术与设计', jobs: '艺术家、设计师、摄影师、音乐家'},
+                        {name: '健康护理', jobs: '物理治疗师、按摩师、艺术治疗师、兽医'},
+                        {name: '服务行业', jobs: '厨师、美容师、私人助理、客户服务'},
+                        {name: '手工与技术', jobs: '工匠、珠宝设计师、乐器制作师、修复师'}
+                    ],
+                    advice: '寻找能让你发挥创造力并提供灵活性的工作环境。在职业发展中，尝试培养自我表达能力和规划能力，学会为自己的想法辩护，这将帮助你更好地实现自己的创意和价值。'
+                },
+                social: {
+                    compatibleTypes: [
+                        {type: 'ESFP', reason: '与你共享对体验的重视'},
+                        {type: 'ISTP', reason: '理解你的实践和动手能力'},
+                        {type: 'INFP', reason: '能欣赏你的敏感性和创造力'}
+                    ],
+                    style: ['重视真诚和深度的关系', '通过行动和创造表达关心', '在小团体中感到舒适', '喜欢通过共同体验建立联系'],
+                    advice: '尝试在关系中更多地表达自己的想法和感受，不要害怕展示你的真实自我。虽然你可能避免冲突，但健康的关系需要坦诚沟通。学习为自己设定边界，不要过度牺牲自己的需求。'
+                }
+            },
+            'ESTP': {
+                description: '你是创业者，务实、活力充沛且善于应对挑战。你重视行动、结果和即时体验，善于在压力下做出决策并解决实际问题。你倾向于直接坦率，重视自由和刺激。',
+                strengths: ['务实高效', '应变能力强', '善于解决问题', '活力充沛'],
+                weaknesses: ['可能缺乏长远规划', '对理论缺乏耐心', '可能忽视他人感受', '倾向于冒险'],
+                career: {
+                    intro: 'ESTP类型的人适合需要应变能力、行动力和解决问题能力的职业：',
+                    fields: [
+                        {name: '商业与销售', jobs: '销售经理、企业家、经纪人、谈判专家'},
+                        {name: '应急服务', jobs: '警察、消防员、急救人员、安全专家'},
+                        {name: '娱乐与体育', jobs: '运动员、教练、娱乐经理、活动策划'},
+                        {name: '技术与维修', jobs: '工程师、技术员、维修专家、现场服务'}
+                    ],
+                    advice: '寻找能提供刺激和变化并让你解决实际问题的工作环境。在职业发展中，尝试培养长期规划能力和同理心，学会考虑他人感受，这将帮助你实现更可持续的职业成功。'
+                },
+                social: {
+                    compatibleTypes: [
+                        {type: 'ISTP', reason: '与你共享务实和行动导向'},
+                        {type: 'ESFP', reason: '与你共享活力和社交能量'},
+                        {type: 'ENTP', reason: '能欣赏你的应变能力和冒险精神'}
+                    ],
+                    style: ['喜欢活跃和刺激的社交场合', '直接坦率地表达想法', '善于即兴发挥和娱乐他人', '通过共同活动建立关系'],
+                    advice: '尝试在社交中更多地考虑他人感受，不要仅关注当下的刺激和乐趣。虽然你善于结交新朋友，但也要注意培养深度关系。学习倾听他人观点，不要急于表达自己的想法。'
+                }
+            },
+            'ESFP': {
+                description: '你是表演者，热情、友善且善于即兴发挥。你重视体验、和谐和他人的感受，善于通过行动和表达来活跃气氛。你倾向于乐观开朗，重视当下和人际关系。',
+                strengths: ['热情友善', '善于社交', '即兴发挥能力强', '务实乐观'],
+                weaknesses: ['可能缺乏长远规划', '对冲突感到不适', '可能过于关注他人看法', '对枯燥的任务缺乏耐心'],
+                career: {
+                    intro: 'ESFP类型的人适合需要社交能力、表现力和灵活性的职业：',
+                    fields: [
+                        {name: '娱乐与表演', jobs: '演员、歌手、主持人、喜剧演员'},
+                        {name: '服务行业', jobs: '酒店经理、活动策划、旅游顾问、客户关系'},
+                        {name: '教育与培训', jobs: '幼儿教师、培训师、教练、娱乐治疗师'},
+                        {name: '销售与营销', jobs: '销售代表、品牌大使、营销专员、公关人员'}
+                    ],
+                    advice: '寻找能让你与人互动并提供变化的工作环境。在职业发展中，尝试培养规划能力和专注力，学会在必要时坚持自己的立场，这将帮助你实现更稳定的职业发展。'
+                },
+                social: {
+                    compatibleTypes: [
+                        {type: 'ISFP', reason: '与你共享对体验的重视'},
+                        {type: 'ESTP', reason: '与你共享活力和行动导向'},
+                        {type: 'ESFJ', reason: '理解你的社交能量和关怀'}
+                    ],
+                    style: ['善于活跃气氛和娱乐他人', '重视和谐和积极的互动', '喜欢多样化的社交圈', '通过热情和友善建立关系'],
+                    advice: '尝试在社交中更多地关注深度而非广度，培养几个能理解你真实自我的关系。学习接受负面反馈，不要过度在意他人的评价。记住，真正的朋友会欣赏你的全部，包括不完美之处。'
+                }
+            },
+            'INFJ': {
+                description: '你是咨询师，富有洞察力、创造力且关注他人成长。你重视意义、和谐和可能性，善于理解复杂的人际关系和未来趋势。你倾向于有深度的思考，重视个人价值观和理想。',
+                strengths: ['富有洞察力', '善于理解他人', '有创造力', '坚持理想'],
+                weaknesses: ['可能过于理想化', '对冲突感到不适', '可能忽视实际细节', '对批评敏感'],
+                career: {
+                    intro: 'INFJ类型的人适合需要洞察力、创造力和帮助他人的职业：',
+                    fields: [
+                        {name: '咨询与辅导', jobs: '心理咨询师、职业顾问、辅导员、人生教练'},
+                        {name: '创意与艺术', jobs: '作家、编辑、设计师、艺术指导'},
+                        {name: '教育与培训', jobs: '教授、培训师、课程设计师、教育顾问'},
+                        {name: '社会与公益', jobs: '公益组织领导、社会企业家、政策分析师、社区组织者'}
+                    ],
+                    advice: '寻找能让你发挥洞察力并实现个人价值观的工作环境。在职业发展中，尝试培养实际执行能力和设定边界的能力，学会优先处理重要事务，这将帮助你避免过度投入和倦怠。'
+                },
+                social: {
+                    compatibleTypes: [
+                        {type: 'ENFP', reason: '与你共享理想和创造力'},
+                        {type: 'INFP', reason: '理解你的深度和价值观'},
+                        {type: 'ENTP', reason: '能挑战你的思维并提供新视角'}
+                    ],
+                    style: ['重视深度和有意义的关系', '善于理解他人但可能隐藏自己', '倾向于少数亲密的朋友', '通过支持和鼓励表达关心'],
+                    advice: '尝试在关系中更多地表达自己的需求和脆弱，不要总是关注他人的成长。虽然你善于理解他人，但也要给自己被理解的机会。学习设定健康的边界，避免过度投入他人的问题。'
+                }
+            },
+            'ENTJ': {
+                description: '你是指挥官，果断、有远见且善于领导。你重视效率、成就和战略规划，善于组织资源和人员以实现长期目标。你倾向于直接坦率，重视能力和结果。',
+                strengths: ['领导力强', '战略思维', '果断高效', '有远见'],
+                weaknesses: ['可能过于强势', '对低效缺乏耐心', '可能忽视他人感受', '过于关注结果'],
+                career: {
+                    intro: 'ENTJ类型的人适合需要领导力、战略思维和决策能力的职业：',
+                    fields: [
+                        {name: '企业管理', jobs: 'CEO、总经理、部门主管、战略总监'},
+                        {name: '创业与投资', jobs: '企业家、风险投资家、商业顾问、投资人'},
+                        {name: '法律与政治', jobs: '律师、法官、政治家、政策制定者'},
+                        {name: '军事与安全', jobs: '军官、安全总监、应急管理、战略规划'}
+                    ],
+                    advice: '寻找能让你发挥领导力并实现长远目标的工作环境。在职业发展中，尝试培养同理心和倾听能力，学会欣赏不同的工作方式，这将帮助你成为更全面和有效的领导者。'
+                },
+                social: {
+                    compatibleTypes: [
+                        {type: 'INTP', reason: '能提供新视角和分析能力'},
+                        {type: 'INFJ', reason: '能理解你的远见和复杂性'},
+                        {type: 'ENTP', reason: '与你共享战略思维和活力'}
+                    ],
+                    style: ['直接坦率地表达想法', '重视有意义和高效的交流', '善于组织和领导社交场合', '倾向于与能挑战自己的人建立关系'],
+                    advice: '尝试在社交中更多地考虑他人感受，不要仅关注效率和结果。虽然你重视能力和成就，但人际关系的建立需要情感连接和耐心。学习欣赏过程中的小进步，而不仅仅关注最终目标。'
+                }
+            },
+            'default': {
+                description: '你的人格类型展现了独特的思维和行为模式。你在社交、信息处理、决策和生活方式上有自己的偏好，这些偏好共同构成了你的独特个性。',
+                strengths: ['自我认知能力强', '善于发挥自身优势', '具有适应能力', '能够理解并尊重不同观点'],
+                weaknesses: ['有改进空间', '可以进一步平衡各方面发展', '在某些情境下可能需要调整', '需注意不要过度使用优势而忽视其他方面'],
+                career: {
+                    intro: '基于你的人格特质，以下职业领域可能更适合你发挥潜能：',
+                    fields: [
+                        {name: '多元发展领域', jobs: '项目管理、咨询、教育、公共关系'},
+                        {name: '创意与实践结合', jobs: '产品设计、市场策略、用户体验、创新管理'},
+                        {name: '人际与任务平衡', jobs: '团队领导、客户关系、培训发展、协调管理'},
+                        {name: '灵活发展空间', jobs: '自由职业、创业、跨领域合作、项目咨询'}
+                    ],
+                    advice: '寻找能让你发挥多方面能力的工作环境，既能够利用你的优势，又能提供成长空间。在职业发展中，保持开放学习的态度，不断完善自己的技能体系，同时培养团队合作和沟通能力。'
+                },
+                social: {
+                    compatibleTypes: [
+                        {type: '多种类型', reason: '能与不同类型的人建立有意义的关系'},
+                        {type: '互补类型', reason: '能从差异中学习和成长'},
+                        {type: '相似类型', reason: '有共同语言和理解'}
+                    ],
+                    style: ['适应性强，能根据情境调整社交方式', '重视真诚和尊重的互动', '在不同社交场合中能找到平衡点', '善于理解他人观点同时保持自我'],
+                    advice: '继续培养自我认知，了解自己在社交中的需求和边界。保持开放的心态，欣赏不同类型人的特点和优势，这将帮助你建立丰富多样的人际关系网络。'
+                }
+            }
+        };
+        
+        // 页面元素
+        const welcomePage = document.getElementById('welcome-page');
+        const testPage = document.getElementById('test-page');
+        const resultPage = document.getElementById('result-page');
+        
+        // 导航元素
+        const menuToggle = document.getElementById('menu-toggle');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const navbar = document.getElementById('navbar');
+        
+        // 测试相关元素
+        const startTestBtn = document.getElementById('start-test-btn');
+        const backToHome = document.getElementById('back-to-home');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const questionText = document.getElementById('question-text');
+        const questionContainer = document.getElementById('question-container');
+        const currentQuestionEl = document.getElementById('current-question');
+        const totalQuestionsEl = document.getElementById('total-questions');
+        const progressBar = document.getElementById('progress-bar');
+        
+        // 结果页面元素
+        const personalityType = document.getElementById('personality-type');
+        const personalityDescription = document.getElementById('personality-description');
+        const strengths = document.getElementById('strengths');
+        const weaknesses = document.getElementById('weaknesses');
+        const careerIntro = document.getElementById('career-intro');
+        const careerFields = document.getElementById('career-fields');
+        const careerAdvice = document.getElementById('career-advice');
+        const compatibleTypes = document.getElementById('compatible-types');
+        const socialStyle = document.getElementById('social-style');
+        const socialAdvice = document.getElementById('social-advice');
+        const shareResultBtn = document.getElementById('share-result');
+        
+        // 全局变量
+        let currentQuestionIndex = 0;
+        let answers = [];
+        
+        // 监听滚动事件，改变导航栏样式
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.classList.add('py-2', 'shadow-md');
+                navbar.classList.remove('py-4');
+            } else {
+                navbar.classList.add('py-4');
+                navbar.classList.remove('py-2', 'shadow-md');
+            }
+        });
+        
+        // 移动端菜单切换
+        menuToggle.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+        
+        // 页面切换函数
+        function showPage(page) {
+            // 隐藏所有页面
+            welcomePage.classList.add('hidden');
+            testPage.classList.add('hidden');
+            resultPage.classList.add('hidden');
+            
+            // 显示目标页面
+            page.classList.remove('hidden');
+            
+            // 滚动到顶部
+            window.scrollTo(0, 0);
+        }
+        
+        // 加载问题
+        function loadQuestion(index) {
+            if (index >= 0 && index < questions.length) {
+                const question = questions[index];
+                questionText.textContent = question.text;
+                
+                // 清空并重建选项
+                const optionsContainer = questionContainer.querySelector('.space-y-4');
+                optionsContainer.innerHTML = '';
+                
+                question.options.forEach((option, i) => {
+                    const optionDiv = document.createElement('div');
+                    optionDiv.className = 'answer-option p-4 border border-dark/10 rounded-lg hover:border-primary hover:bg-primary/5 cursor-pointer transition-all';
+                    
+                    const label = document.createElement('label');
+                    label.className = 'flex items-start cursor-pointer';
+                    
+                    const input = document.createElement('input');
+                    input.type = 'radio';
+                    input.name = 'question';
+                    input.value = String.fromCharCode(65 + i); // A, B
+                    input.className = 'mt-1 mr-3 text-primary';
+                    
+                    // 如果有保存的答案，选中对应的选项
+                    if (answers[index] && answers[index] === input.value) {
+                        input.checked = true;
+                    }
+                    
+                    const span = document.createElement('span');
+                    span.textContent = option;
+                    
+                    label.appendChild(input);
+                    label.appendChild(span);
+                    optionDiv.appendChild(label);
+                    
+                    // 添加点击事件
+                    optionDiv.addEventListener('click', () => {
+                        input.checked = true;
+                        answers[index] = input.value;
+                    });
+                    
+                    optionsContainer.appendChild(optionDiv);
+                });
+                
+                currentQuestionIndex = index;
+                currentQuestionEl.textContent = index + 1;
+                progressBar.style.width = `${((index + 1) / questions.length) * 100}%`;
+                
+                // 更新按钮状态
+                prevBtn.disabled = index === 0;
+                nextBtn.textContent = index === questions.length - 1 ? '查看结果' : '下一题';
+                
+                // 将问题区域滚动到视野
+                questionText.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+        
+        // 计算MBTI类型
+        function calculateMBTI() {
+            // 统计四个维度的倾向
+            const counts = {
+                E: 0, I: 0,
+                S: 0, N: 0,
+                T: 0, F: 0,
+                J: 0, P: 0
+            };
+            
+            // 遍历所有问题和答案
+            questions.forEach((question, index) => {
+                const answer = answers[index];
+                if (answer) {
+                    // 每个选项的最后都包含了对应的维度标记，如 (I), (E) 等
+                    const selectedOption = question.options[answer.charCodeAt(0) - 65];
+                    const dimension = selectedOption.match(/\(([A-Z])\)/)[1];
+                    counts[dimension]++;
+                }
+            });
+            
+            // 确定每个维度的倾向
+            const type = 
+                (counts.E >= counts.I ? 'E' : 'I') +
+                (counts.S >= counts.N ? 'S' : 'N') +
+                (counts.T >= counts.F ? 'T' : 'F') +
+                (counts.J >= counts.P ? 'J' : 'P');
+                
+            return type;
+        }
+        
+        // 加载结果
+        function loadResult() {
+            const type = calculateMBTI();
+            personalityType.textContent = type;
+            
+            // 获取对应类型的分析数据，若无则使用默认数据
+            const data = personalityData[type] || personalityData['default'];
+            
+            // 更新人格概述
+            personalityDescription.textContent = data.description;
+            
+            // 更新优势列表
+            strengths.innerHTML = '';
+            data.strengths.forEach(strength => {
+                const li = document.createElement('li');
+                li.textContent = strength;
+                strengths.appendChild(li);
+            });
+            
+            // 更新待发展领域列表
+            weaknesses.innerHTML = '';
+            data.weaknesses.forEach(weakness => {
+                const li = document.createElement('li');
+                li.textContent = weakness;
+                weaknesses.appendChild(li);
+            });
+            
+            // 更新职业建议
+            careerIntro.textContent = data.career.intro;
+            
+            careerFields.innerHTML = '';
+            data.career.fields.forEach(field => {
+                const div = document.createElement('div');
+                div.className = 'bg-neutral/50 p-4 rounded-lg';
+                
+                const h4 = document.createElement('h4');
+                h4.className = 'font-medium mb-2';
+                h4.textContent = field.name;
+                
+                const p = document.createElement('p');
+                p.className = 'text-sm text-dark/70';
+                p.textContent = field.jobs;
+                
+                div.appendChild(h4);
+                div.appendChild(p);
+                careerFields.appendChild(div);
+            });
+            
+            careerAdvice.textContent = data.career.advice;
+            
+            // 更新社交建议
+            compatibleTypes.innerHTML = '';
+            data.social.compatibleTypes.forEach(item => {
+                const li = document.createElement('li');
+                li.className = 'flex items-center';
+                
+                const spanType = document.createElement('span');
+                spanType.className = 'bg-primary/10 text-primary px-2 py-1 rounded text-sm mr-3';
+                spanType.textContent = item.type;
+                
+                const spanReason = document.createElement('span');
+                spanReason.className = 'text-sm';
+                spanReason.textContent = item.reason;
+                
+                li.appendChild(spanType);
+                li.appendChild(spanReason);
+                compatibleTypes.appendChild(li);
+            });
+            
+            socialStyle.innerHTML = '';
+            data.social.style.forEach(style => {
+                const li = document.createElement('li');
+                li.textContent = style;
+                socialStyle.appendChild(li);
+            });
+            
+            socialAdvice.textContent = data.social.advice;
+        }
+        
+        // 事件监听器 - 开始测试
+        startTestBtn.addEventListener('click', () => {
+            answers = new Array(questions.length).fill(null);
+            currentQuestionIndex = 0;
+            totalQuestionsEl.textContent = questions.length;
+            loadQuestion(0);
+            showPage(testPage);
+        });
+        
+        // 事件监听器 - 返回首页
+        backToHome.addEventListener('click', (e) => {
+            e.preventDefault();
+            showPage(welcomePage);
+        });
+        
+        // 事件监听器 - 上一题
+        prevBtn.addEventListener('click', () => {
+            if (currentQuestionIndex > 0) {
+                loadQuestion(currentQuestionIndex - 1);
+            }
+        });
+        
+        // 事件监听器 - 下一题/提交
+        nextBtn.addEventListener('click', () => {
+            // 检查是否已回答当前问题
+            const selectedOption = questionContainer.querySelector('input[name="question"]:checked');
+            if (!selectedOption) {
+                // 如果未回答，提示用户
+                alert('请选择一个选项后再继续');
+                return;
+            }
+            
+            // 保存答案
+            answers[currentQuestionIndex] = selectedOption.value;
+            
+            if (currentQuestionIndex < questions.length - 1) {
+                // 加载下一题
+                loadQuestion(currentQuestionIndex + 1);
+            } else {
+                // 所有问题回答完毕，显示结果
+                loadResult();
+                showPage(resultPage);
+            }
+        });
+        
+        // 事件监听器 - 分享结果
+        shareResultBtn.addEventListener('click', () => {
+            const type = personalityType.textContent;
+            if (navigator.share) {
+                navigator.share({
+                    title: '我的MBTI人格类型',
+                    text: `我在Sight完成了MBTI测试，我的人格类型是${type}！快来看看你的类型吧！`,
+                    url: window.location.href
+                }).catch((error) => console.log('分享失败:', error));
+            } else {
+                alert(`我在Sight完成了MBTI测试，我的人格类型是${type}！快来看看你的类型吧！`);
+            }
+        });
+        
+        // 键盘导航支持
+        document.addEventListener('keydown', (e) => {
+            if (testPage.classList.contains('hidden')) return;
+            
+            if (e.key === 'ArrowLeft') {
+                if (currentQuestionIndex > 0) {
+                    loadQuestion(currentQuestionIndex - 1);
+                }
+            } else if (e.key === 'ArrowRight') {
+                const selectedOption = questionContainer.querySelector('input[name="question"]:checked');
+                if (selectedOption) {
+                    answers[currentQuestionIndex] = selectedOption.value;
+                    if (currentQuestionIndex < questions.length - 1) {
+                        loadQuestion(currentQuestionIndex + 1);
+                    } else {
+                        loadResult();
+                        showPage(resultPage);
+                    }
+                }
+            } else if (e.key === 'a' || e.key === 'A') {
+                const optionA = questionContainer.querySelector('input[value="A"]');
+                if (optionA) {
+                    optionA.checked = true;
+                    answers[currentQuestionIndex] = 'A';
+                }
+            } else if (e.key === 'b' || e.key === 'B') {
+                const optionB = questionContainer.querySelector('input[value="B"]');
+                if (optionB) {
+                    optionB.checked = true;
+                    answers[currentQuestionIndex] = 'B';
+                }
+            }
+        });
+        
+        // 初始化页面
+        showPage(welcomePage);
+    </script>
+</body>
+</html>
